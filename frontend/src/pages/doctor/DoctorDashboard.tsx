@@ -45,12 +45,41 @@ interface LeaveItem {
   affectedAppointmentIds?: number[]
 }
 
+interface ScheduleItem {
+  dayOfWeek: string
+  startTime: string
+  endTime: string
+  slotDuration: number
+  active: boolean
+}
+
 interface MedicineForm {
   medicineName: string
   dosage: string
   frequency: string
   duration: string
 }
+
+const DAYS_OF_WEEK = [
+  'MONDAY',
+  'TUESDAY',
+  'WEDNESDAY',
+  'THURSDAY',
+  'FRIDAY',
+  'SATURDAY',
+  'SUNDAY',
+] as const
+
+const defaultSchedule = (): ScheduleItem[] =>
+  DAYS_OF_WEEK.map((day) => ({
+    dayOfWeek: day,
+    startTime: '09:00',
+    endTime: '17:00',
+    slotDuration: 30,
+    active: day !== 'SATURDAY' && day !== 'SUNDAY',
+  }))
+
+const toHHmm = (time?: string) => (time ? time.slice(0, 5) : '09:00')
 
 const emptyMedicine = (): MedicineForm => ({
   medicineName: '',
@@ -63,6 +92,7 @@ function DoctorDashboard() {
   const [stats, setStats] = useState<DoctorDashboardStats | null>(null)
   const [appointments, setAppointments] = useState<DoctorAppointment[]>([])
   const [leaves, setLeaves] = useState<LeaveItem[]>([])
+  const [schedule, setSchedule] = useState<ScheduleItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [updatingId, setUpdatingId] = useState<number | null>(null)
@@ -91,16 +121,40 @@ function DoctorDashboard() {
     text: string
   } | null>(null)
 
+  // Schedule modal state
+  const [showScheduleModal, setShowScheduleModal] = useState(false)
+  const [draftSchedule, setDraftSchedule] = useState<ScheduleItem[]>(
+    defaultSchedule()
+  )
+  const [savingSchedule, setSavingSchedule] = useState(false)
+  const [scheduleMessage, setScheduleMessage] = useState<{
+    type: 'success' | 'error'
+    text: string
+  } | null>(null)
+
   const loadDashboard = async () => {
     try {
-      const [dashboardRes, appointmentsRes, leavesRes] = await Promise.all([
-        api.get('/doctor/dashboard'),
-        api.get('/doctor/appointments'),
-        api.get('/doctor/leaves'),
-      ])
+      const [dashboardRes, appointmentsRes, leavesRes, scheduleRes] =
+        await Promise.all([
+          api.get('/doctor/dashboard'),
+          api.get('/doctor/appointments'),
+          api.get('/doctor/leaves'),
+          api.get('/doctor/schedule').catch(() => ({
+            data: { data: { schedules: [] } },
+          })),
+        ])
       setStats(dashboardRes.data.data)
       setAppointments(appointmentsRes.data.data || [])
       setLeaves(leavesRes.data.data || [])
+      const items: ScheduleItem[] =
+        scheduleRes.data.data?.schedules || []
+      setSchedule(
+        items.map((item) => ({
+          ...item,
+          startTime: toHHmm(item.startTime),
+          endTime: toHHmm(item.endTime),
+        }))
+      )
     } catch (err: any) {
       setError(
         err.response?.data?.message || 'Failed to load doctor dashboard.'
@@ -261,6 +315,75 @@ function DoctorDashboard() {
     }
   }
 
+  const openScheduleModal = () => {
+    const merged = DAYS_OF_WEEK.map((day) => {
+      const existing = schedule.find((s) => s.dayOfWeek === day)
+      return existing
+        ? {
+            dayOfWeek: day,
+            startTime: toHHmm(existing.startTime),
+            endTime: toHHmm(existing.endTime),
+            slotDuration: existing.slotDuration || 30,
+            active: existing.active,
+          }
+        : {
+            dayOfWeek: day,
+            startTime: '09:00',
+            endTime: '17:00',
+            slotDuration: 30,
+            active: false,
+          }
+    })
+    setDraftSchedule(merged)
+    setScheduleMessage(null)
+    setShowScheduleModal(true)
+  }
+
+  const updateDraftDay = (
+    day: string,
+    field: keyof ScheduleItem,
+    value: string | number | boolean
+  ) => {
+    setDraftSchedule((prev) =>
+      prev.map((item) =>
+        item.dayOfWeek === day ? { ...item, [field]: value } : item
+      )
+    )
+  }
+
+  const handleSaveSchedule = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSavingSchedule(true)
+    setScheduleMessage(null)
+    try {
+      await api.put('/doctor/schedule', {
+        schedules: draftSchedule.map((item) => ({
+          dayOfWeek: item.dayOfWeek,
+          startTime: toHHmm(item.startTime),
+          endTime: toHHmm(item.endTime),
+          slotDuration: Number(item.slotDuration),
+          active: item.active,
+        })),
+      })
+      setScheduleMessage({
+        type: 'success',
+        text: 'Weekly schedule saved!',
+      })
+      await loadDashboard()
+      setTimeout(() => {
+        setShowScheduleModal(false)
+        setScheduleMessage(null)
+      }, 900)
+    } catch (err: any) {
+      setScheduleMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to save schedule.',
+      })
+    } finally {
+      setSavingSchedule(false)
+    }
+  }
+
   const statCards = [
     {
       label: "Today's Appointments",
@@ -302,7 +425,8 @@ function DoctorDashboard() {
             Doctor Dashboard
           </h1>
           <p className="mt-2 text-slate-600">
-            Manage your appointments, prescriptions, and leave requests.
+            Manage your appointments, prescriptions, weekly schedule, and leave
+            requests.
           </p>
         </div>
 
@@ -446,6 +570,78 @@ function DoctorDashboard() {
                                   </button>
                                 )}
                               </div>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* Weekly Schedule */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-blue-700" />
+                  <h2 className="text-xl font-semibold text-slate-900">
+                    Weekly Schedule
+                  </h2>
+                </div>
+                <button
+                  onClick={openScheduleModal}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition cursor-pointer"
+                >
+                  Edit Schedule
+                </button>
+              </div>
+
+              {schedule.length === 0 ? (
+                <div className="bg-white rounded-xl border border-slate-200 p-6 text-sm text-slate-500">
+                  No weekly schedule configured yet. Click "Edit Schedule" to
+                  set your working hours.
+                </div>
+              ) : (
+                <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <tr>
+                        <th className="px-5 py-3 font-medium">Day</th>
+                        <th className="px-5 py-3 font-medium">Start</th>
+                        <th className="px-5 py-3 font-medium">End</th>
+                        <th className="px-5 py-3 font-medium">Slot Duration</th>
+                        <th className="px-5 py-3 font-medium">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {DAYS_OF_WEEK.map((day) => {
+                        const item = schedule.find((s) => s.dayOfWeek === day)
+                        if (!item) return null
+                        return (
+                          <tr key={day}>
+                            <td className="px-5 py-3 font-medium text-slate-900 capitalize">
+                              {day.toLowerCase()}
+                            </td>
+                            <td className="px-5 py-3 text-slate-600">
+                              {item.startTime}
+                            </td>
+                            <td className="px-5 py-3 text-slate-600">
+                              {item.endTime}
+                            </td>
+                            <td className="px-5 py-3 text-slate-600">
+                              {item.slotDuration} min
+                            </td>
+                            <td className="px-5 py-3">
+                              <span
+                                className={`inline-block px-2.5 py-0.5 text-xs font-medium rounded-full ${
+                                  item.active
+                                    ? 'bg-green-50 text-green-700'
+                                    : 'bg-slate-100 text-slate-500'
+                                }`}
+                              >
+                                {item.active ? 'ACTIVE' : 'OFF'}
+                              </span>
                             </td>
                           </tr>
                         )
@@ -691,6 +887,117 @@ function DoctorDashboard() {
                   className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50 cursor-pointer"
                 >
                   {submittingRx ? 'Saving...' : 'Issue Prescription'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Schedule Modal */}
+      {showScheduleModal && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  Edit Weekly Schedule
+                </h3>
+                <p className="text-sm text-slate-500">
+                  Set your active days, working hours, and slot duration (5–120
+                  min).
+                </p>
+              </div>
+              <button
+                onClick={() => setShowScheduleModal(false)}
+                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveSchedule} className="space-y-3">
+              {draftSchedule.map((item) => (
+                <div
+                  key={item.dayOfWeek}
+                  className="grid grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-lg"
+                >
+                  <label className="col-span-3 flex items-center gap-2 text-sm font-medium text-slate-800 capitalize cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={item.active}
+                      onChange={(e) =>
+                        updateDraftDay(item.dayOfWeek, 'active', e.target.checked)
+                      }
+                      className="rounded border-slate-300 text-blue-600"
+                    />
+                    {item.dayOfWeek.toLowerCase()}
+                  </label>
+                  <input
+                    type="time"
+                    value={item.startTime}
+                    disabled={!item.active}
+                    onChange={(e) =>
+                      updateDraftDay(item.dayOfWeek, 'startTime', e.target.value)
+                    }
+                    className="col-span-3 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs disabled:opacity-50"
+                  />
+                  <input
+                    type="time"
+                    value={item.endTime}
+                    disabled={!item.active}
+                    onChange={(e) =>
+                      updateDraftDay(item.dayOfWeek, 'endTime', e.target.value)
+                    }
+                    className="col-span-3 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs disabled:opacity-50"
+                  />
+                  <div className="col-span-3 flex items-center gap-1">
+                    <input
+                      type="number"
+                      min={5}
+                      max={120}
+                      value={item.slotDuration}
+                      disabled={!item.active}
+                      onChange={(e) =>
+                        updateDraftDay(
+                          item.dayOfWeek,
+                          'slotDuration',
+                          Number(e.target.value)
+                        )
+                      }
+                      className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs disabled:opacity-50"
+                    />
+                    <span className="text-xs text-slate-500">min</span>
+                  </div>
+                </div>
+              ))}
+
+              {scheduleMessage && (
+                <div
+                  className={`px-3 py-2 rounded-lg text-xs ${
+                    scheduleMessage.type === 'success'
+                      ? 'bg-green-50 text-green-700'
+                      : 'bg-red-50 text-red-600'
+                  }`}
+                >
+                  {scheduleMessage.text}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowScheduleModal(false)}
+                  className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingSchedule}
+                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50 cursor-pointer"
+                >
+                  {savingSchedule ? 'Saving...' : 'Save Schedule'}
                 </button>
               </div>
             </form>
