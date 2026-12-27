@@ -17,6 +17,8 @@ public interface DoctorRepository
 
     boolean existsByUser_Id(Long userId);
 
+    Optional<Doctor> findByUserId(Long userId);
+
     List<Doctor> findByStatus(DoctorStatus status);
 
     List<Doctor> findByDepartment_Id(Long departmentId);

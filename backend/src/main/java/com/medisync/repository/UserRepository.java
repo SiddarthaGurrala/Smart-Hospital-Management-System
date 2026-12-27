@@ -21,5 +21,7 @@ public interface UserRepository
 
     long countByRole(Role role);
 
+    boolean existsByEmail(String email);
+
     Optional<User> findByIdAndActiveTrue(Long id);
 }
