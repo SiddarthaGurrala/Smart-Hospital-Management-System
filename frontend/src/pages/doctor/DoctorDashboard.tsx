@@ -32,6 +32,19 @@ interface DoctorAppointment {
   status?: string
 }
 
+interface LeaveItem {
+  leaveId: number
+  doctorId: number
+  doctorName: string
+  startDate: string
+  endDate: string
+  totalDays: number
+  reason: string
+  status: string
+  adminRemarks?: string
+  affectedAppointmentIds?: number[]
+}
+
 interface MedicineForm {
   medicineName: string
   dosage: string
@@ -49,6 +62,7 @@ const emptyMedicine = (): MedicineForm => ({
 function DoctorDashboard() {
   const [stats, setStats] = useState<DoctorDashboardStats | null>(null)
   const [appointments, setAppointments] = useState<DoctorAppointment[]>([])
+  const [leaves, setLeaves] = useState<LeaveItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [updatingId, setUpdatingId] = useState<number | null>(null)
@@ -65,14 +79,28 @@ function DoctorDashboard() {
     text: string
   } | null>(null)
 
+  // Leave request modal state
+  const today = new Date().toISOString().split('T')[0]
+  const [showLeaveModal, setShowLeaveModal] = useState(false)
+  const [leaveStartDate, setLeaveStartDate] = useState(today)
+  const [leaveEndDate, setLeaveEndDate] = useState(today)
+  const [leaveReason, setLeaveReason] = useState('')
+  const [submittingLeave, setSubmittingLeave] = useState(false)
+  const [leaveMessage, setLeaveMessage] = useState<{
+    type: 'success' | 'error'
+    text: string
+  } | null>(null)
+
   const loadDashboard = async () => {
     try {
-      const [dashboardRes, appointmentsRes] = await Promise.all([
+      const [dashboardRes, appointmentsRes, leavesRes] = await Promise.all([
         api.get('/doctor/dashboard'),
         api.get('/doctor/appointments'),
+        api.get('/doctor/leaves'),
       ])
       setStats(dashboardRes.data.data)
       setAppointments(appointmentsRes.data.data || [])
+      setLeaves(leavesRes.data.data || [])
     } catch (err: any) {
       setError(
         err.response?.data?.message || 'Failed to load doctor dashboard.'
@@ -180,6 +208,59 @@ function DoctorDashboard() {
     }
   }
 
+  const openLeaveModal = () => {
+    setLeaveStartDate(today)
+    setLeaveEndDate(today)
+    setLeaveReason('')
+    setLeaveMessage(null)
+    setShowLeaveModal(true)
+  }
+
+  const handleApplyLeave = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!leaveStartDate || !leaveEndDate || !leaveReason.trim()) {
+      setLeaveMessage({
+        type: 'error',
+        text: 'Please fill in start date, end date, and reason.',
+      })
+      return
+    }
+    if (leaveEndDate < leaveStartDate) {
+      setLeaveMessage({
+        type: 'error',
+        text: 'End date cannot be before start date.',
+      })
+      return
+    }
+
+    setSubmittingLeave(true)
+    setLeaveMessage(null)
+    try {
+      await api.post('/doctor/leaves', {
+        startDate: leaveStartDate,
+        endDate: leaveEndDate,
+        reason: leaveReason.trim(),
+      })
+      setLeaveMessage({
+        type: 'success',
+        text: 'Leave application submitted!',
+      })
+      await loadDashboard()
+      setTimeout(() => {
+        setShowLeaveModal(false)
+        setLeaveMessage(null)
+      }, 900)
+    } catch (err: any) {
+      setLeaveMessage({
+        type: 'error',
+        text:
+          err.response?.data?.message || 'Failed to submit leave request.',
+      })
+    } finally {
+      setSubmittingLeave(false)
+    }
+  }
+
   const statCards = [
     {
       label: "Today's Appointments",
@@ -221,7 +302,7 @@ function DoctorDashboard() {
             Doctor Dashboard
           </h1>
           <p className="mt-2 text-slate-600">
-            Manage your appointments and issue patient prescriptions.
+            Manage your appointments, prescriptions, and leave requests.
           </p>
         </div>
 
@@ -365,6 +446,84 @@ function DoctorDashboard() {
                                   </button>
                                 )}
                               </div>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* Leave Requests */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <CalendarOff className="w-5 h-5 text-blue-700" />
+                  <h2 className="text-xl font-semibold text-slate-900">
+                    My Leave Requests
+                  </h2>
+                </div>
+                <button
+                  onClick={openLeaveModal}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Request Leave
+                </button>
+              </div>
+
+              {leaves.length === 0 ? (
+                <div className="bg-white rounded-xl border border-slate-200 p-6 text-sm text-slate-500">
+                  No leave requests submitted yet. Click "Request Leave" to
+                  apply.
+                </div>
+              ) : (
+                <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <tr>
+                        <th className="px-5 py-3 font-medium">From</th>
+                        <th className="px-5 py-3 font-medium">To</th>
+                        <th className="px-5 py-3 font-medium">Days</th>
+                        <th className="px-5 py-3 font-medium">Reason</th>
+                        <th className="px-5 py-3 font-medium">Status</th>
+                        <th className="px-5 py-3 font-medium">Admin Remarks</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {leaves.map((leave) => {
+                        const status = (leave.status || 'PENDING').toUpperCase()
+                        return (
+                          <tr key={leave.leaveId}>
+                            <td className="px-5 py-3 text-slate-700">
+                              {leave.startDate}
+                            </td>
+                            <td className="px-5 py-3 text-slate-700">
+                              {leave.endDate}
+                            </td>
+                            <td className="px-5 py-3 text-slate-600">
+                              {leave.totalDays}
+                            </td>
+                            <td className="px-5 py-3 text-slate-600">
+                              {leave.reason}
+                            </td>
+                            <td className="px-5 py-3">
+                              <span
+                                className={`inline-block px-2.5 py-0.5 text-xs font-medium rounded-full ${
+                                  status === 'APPROVED'
+                                    ? 'bg-green-50 text-green-700'
+                                    : status === 'REJECTED'
+                                    ? 'bg-red-50 text-red-700'
+                                    : 'bg-amber-50 text-amber-700'
+                                }`}
+                              >
+                                {status}
+                              </span>
+                            </td>
+                            <td className="px-5 py-3 text-slate-500 text-xs">
+                              {leave.adminRemarks || '—'}
                             </td>
                           </tr>
                         )
@@ -532,6 +691,110 @@ function DoctorDashboard() {
                   className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50 cursor-pointer"
                 >
                   {submittingRx ? 'Saving...' : 'Issue Prescription'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Request Leave Modal */}
+      {showLeaveModal && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-5">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  Request Leave
+                </h3>
+                <p className="text-sm text-slate-500">
+                  Remaining leaves: {stats?.remainingLeaves ?? 0}
+                </p>
+              </div>
+              <button
+                onClick={() => setShowLeaveModal(false)}
+                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleApplyLeave} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Start Date
+                  </label>
+                  <input
+                    type="date"
+                    value={leaveStartDate}
+                    min={today}
+                    onChange={(e) => {
+                      setLeaveStartDate(e.target.value)
+                      if (leaveEndDate < e.target.value) {
+                        setLeaveEndDate(e.target.value)
+                      }
+                    }}
+                    required
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    End Date
+                  </label>
+                  <input
+                    type="date"
+                    value={leaveEndDate}
+                    min={leaveStartDate || today}
+                    onChange={(e) => setLeaveEndDate(e.target.value)}
+                    required
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Reason
+                </label>
+                <textarea
+                  rows={3}
+                  maxLength={500}
+                  value={leaveReason}
+                  onChange={(e) => setLeaveReason(e.target.value)}
+                  placeholder="Briefly describe the reason for leave..."
+                  required
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              {leaveMessage && (
+                <div
+                  className={`px-3 py-2 rounded-lg text-xs ${
+                    leaveMessage.type === 'success'
+                      ? 'bg-green-50 text-green-700'
+                      : 'bg-red-50 text-red-600'
+                  }`}
+                >
+                  {leaveMessage.text}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowLeaveModal(false)}
+                  className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingLeave}
+                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50 cursor-pointer"
+                >
+                  {submittingLeave ? 'Submitting...' : 'Submit Request'}
                 </button>
               </div>
             </form>
