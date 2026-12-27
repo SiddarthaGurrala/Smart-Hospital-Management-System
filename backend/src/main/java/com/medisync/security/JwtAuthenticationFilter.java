@@ -1,103 +1,137 @@
+
 package com.medisync.security;
+
+import com.medisync.entity.User;
+import com.medisync.enums.Role;
+import com.medisync.enums.DoctorStatus;
+import com.medisync.repository.UserRepository;
+import com.medisync.repository.PatientRepository;
+import com.medisync.repository.DoctorRepository;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import org.springframework.security.authentication
-        .UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority
-        .SimpleGrantedAuthority;
-import org.springframework.security.core.context
-        .SecurityContextHolder;
-import org.springframework.security.web.authentication
-        .WebAuthenticationDetailsSource;
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import io.jsonwebtoken.JwtException;
-
 import java.io.IOException;
 import java.util.List;
-import java.util.Set;
+import java.util.Optional;
 
 @Component
-public class JwtAuthenticationFilter
-        extends OncePerRequestFilter {
+@RequiredArgsConstructor
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
-
-    private static final Set<String> ALLOWED_ROLES =
-            Set.of("PATIENT", "DOCTOR", "SUPER_ADMIN");
-
-    public JwtAuthenticationFilter(JwtUtil jwtUtil) {
-        this.jwtUtil = jwtUtil;
-    }
+    private final UserRepository userRepository;
+    private final PatientRepository patientRepository;
+    private final DoctorRepository doctorRepository;
 
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,
-            FilterChain filterChain)
-            throws ServletException, IOException {
+            FilterChain filterChain
+    ) throws ServletException, IOException {
 
-        String authHeader =
+        String authorizationHeader =
                 request.getHeader("Authorization");
 
-        if (authHeader != null
-                && authHeader.startsWith("Bearer ")
-                && SecurityContextHolder.getContext()
-                    .getAuthentication() == null) {
+        if (authorizationHeader == null ||
+                !authorizationHeader.startsWith("Bearer ")) {
 
-            String token = authHeader.substring(7);
+            filterChain.doFilter(request, response);
+            return;
+        }
 
-            try {
+        String token = authorizationHeader.substring(7);
 
-                if (jwtUtil.validateToken(token)) {
+        if (SecurityContextHolder.getContext()
+                .getAuthentication() == null &&
+                jwtUtil.validateToken(token)) {
 
-                    Long userId =
-                            jwtUtil.extractUserId(token);
+            Long userId = jwtUtil.extractUserId(token);
+            String email = jwtUtil.extractEmail(token);
+            String role = jwtUtil.extractRole(token);
 
-                    String email =
-                            jwtUtil.extractEmail(token);
+            Optional<User> optionalUser =
+                    userRepository.findByIdAndActiveTrue(userId);
 
-                    String role =
-                            jwtUtil.extractRole(token);
+            if (optionalUser.isPresent()) {
 
-                    if (role != null
-                            && ALLOWED_ROLES.contains(role)
-                            && email != null) {
+                User user = optionalUser.get();
 
-                        AuthenticatedUser principal =
-                                new AuthenticatedUser(
-                                        userId, email, role);
+                boolean validAccount =
+                        user.getEmail().equalsIgnoreCase(email)
+                        && user.getRole().name().equals(role)
+                        && isAccountValid(user);
 
-                        var authorities = List.of(
-                                new SimpleGrantedAuthority(
-                                        "ROLE_" + role));
+                if (validAccount) {
 
-                        var authentication =
-                                new UsernamePasswordAuthenticationToken(
-                                        principal,
-                                        null,
-                                        authorities);
+                    AuthenticatedUser authenticatedUser =
+                            new AuthenticatedUser(
+                                    user.getId(),
+                                    user.getEmail(),
+                                    user.getRole().name()
+                            );
 
-                        authentication.setDetails(
-                                new WebAuthenticationDetailsSource()
-                                        .buildDetails(request));
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(
+                                    authenticatedUser,
+                                    null,
+                                    List.of(
+                                            new SimpleGrantedAuthority(
+                                                    "ROLE_" +
+                                                    user.getRole().name()
+                                            )
+                                    )
+                            );
 
-                        SecurityContextHolder.getContext()
-                                .setAuthentication(authentication);
-                    }
+                    authentication.setDetails(
+                            new WebAuthenticationDetailsSource()
+                                    .buildDetails(request)
+                    );
+
+                    SecurityContextHolder.getContext()
+                            .setAuthentication(authentication);
                 }
-
-            } catch (JwtException | IllegalArgumentException ex) {
-
-                SecurityContextHolder.clearContext();
             }
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isAccountValid(User user) {
+
+        if (!user.isActive()) {
+            return false;
+        }
+
+        if (user.getRole() == Role.DOCTOR) {
+
+            return doctorRepository
+                    .findByUser_Id(user.getId())
+                    .map(doctor ->
+                            doctor.getStatus() == DoctorStatus.ACTIVE
+                    )
+                    .orElse(false);
+        }
+
+        if (user.getRole() == Role.PATIENT) {
+
+            return patientRepository.existsByUser_Id(
+                    user.getId()
+            );
+        }
+
+        return user.getRole() == Role.SUPER_ADMIN;
     }
 }

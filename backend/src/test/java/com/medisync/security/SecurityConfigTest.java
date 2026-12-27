@@ -1,6 +1,14 @@
+
 package com.medisync.security;
 
 import com.medisync.config.SecurityConfig;
+import com.medisync.entity.User;
+import com.medisync.entity.Doctor;
+import com.medisync.enums.Role;
+import com.medisync.enums.DoctorStatus;
+import com.medisync.repository.UserRepository;
+import com.medisync.repository.PatientRepository;
+import com.medisync.repository.DoctorRepository;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,9 +17,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Optional;
+
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -37,6 +49,15 @@ class SecurityConfigTest {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @MockitoBean
+    private UserRepository userRepository;
+
+    @MockitoBean
+    private PatientRepository patientRepository;
+
+    @MockitoBean
+    private DoctorRepository doctorRepository;
+
     private String patientToken;
     private String doctorToken;
     private String adminToken;
@@ -44,18 +65,73 @@ class SecurityConfigTest {
     @BeforeEach
     void setUp() {
 
+        // Create mock patient account
+        User patient = User.builder()
+                .id(1L)
+                .fullName("Test Patient")
+                .email("patient@example.com")
+                .role(Role.PATIENT)
+                .active(true)
+                .build();
+
+        // Create mock doctor account
+        User doctor = User.builder()
+                .id(2L)
+                .fullName("Test Doctor")
+                .email("doctor@example.com")
+                .role(Role.DOCTOR)
+                .active(true)
+                .build();
+
+        // Create mock super admin account
+        User admin = User.builder()
+                .id(3L)
+                .fullName("Test Admin")
+                .email("admin@example.com")
+                .role(Role.SUPER_ADMIN)
+                .active(true)
+                .build();
+
+        // Create active doctor profile
+        Doctor doctorProfile = Doctor.builder()
+                .id(1L)
+                .user(doctor)
+                .status(DoctorStatus.ACTIVE)
+                .build();
+
+        // Mock user repository responses
+        when(userRepository.findByIdAndActiveTrue(1L))
+                .thenReturn(Optional.of(patient));
+
+        when(userRepository.findByIdAndActiveTrue(2L))
+                .thenReturn(Optional.of(doctor));
+
+        when(userRepository.findByIdAndActiveTrue(3L))
+                .thenReturn(Optional.of(admin));
+
+        // Mock patient profile verification
+        when(patientRepository.existsByUser_Id(1L))
+                .thenReturn(true);
+
+        // Mock doctor profile verification
+        when(doctorRepository.findByUser_Id(2L))
+                .thenReturn(Optional.of(doctorProfile));
+
+        // Generate patient JWT
         patientToken = jwtUtil.generateToken(
                 1L,
                 "patient@example.com",
                 "PATIENT"
         );
 
+        // Generate doctor JWT
         doctorToken = jwtUtil.generateToken(
                 2L,
                 "doctor@example.com",
                 "DOCTOR"
         );
 
+        // Generate super admin JWT
         adminToken = jwtUtil.generateToken(
                 3L,
                 "admin@example.com",
@@ -94,7 +170,8 @@ class SecurityConfigTest {
                 ))
                 .andExpect(status().isOk())
                 .andExpect(content().string(
-                        "Patient access granted"));
+                        "Patient access granted"
+                ));
     }
 
     // Test 4: Patient accessing doctor portal
@@ -132,7 +209,8 @@ class SecurityConfigTest {
                 ))
                 .andExpect(status().isOk())
                 .andExpect(content().string(
-                        "Doctor access granted"));
+                        "Doctor access granted"
+                ));
     }
 
     // Test 7: Doctor accessing admin portal
@@ -170,7 +248,8 @@ class SecurityConfigTest {
                 ))
                 .andExpect(status().isOk())
                 .andExpect(content().string(
-                        "Admin access granted"));
+                        "Admin access granted"
+                ));
     }
 
     // Test 10: Public login endpoint
@@ -180,7 +259,8 @@ class SecurityConfigTest {
         mockMvc.perform(post("/api/auth/login"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(
-                        "Login endpoint accessible"));
+                        "Login endpoint accessible"
+                ));
     }
 
     // Test 11: Public registration endpoint
@@ -190,7 +270,8 @@ class SecurityConfigTest {
         mockMvc.perform(post("/api/auth/register"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(
-                        "Registration endpoint accessible"));
+                        "Registration endpoint accessible"
+                ));
     }
 
     // Test-only controller
