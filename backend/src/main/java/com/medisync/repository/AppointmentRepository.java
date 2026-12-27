@@ -12,8 +12,8 @@ import java.util.List;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
-    boolean existsByDoctorIdAndAppointmentDateAndTimeSlotAndStatusNot(
-            Long doctorId, LocalDate appointmentDate, LocalTime timeSlot, AppointmentStatus excludedStatus);
+    boolean existsByDoctorIdAndAppointmentDateAndAppointmentTimeAndStatusNot(
+            Long doctorId, LocalDate appointmentDate, LocalTime appointmentTime, AppointmentStatus excludedStatus);
 
     boolean existsByDoctorIdAndAppointmentDateAndAppointmentTimeAndStatusIn(
             Long doctorId, LocalDate appointmentDate, LocalTime appointmentTime, List<AppointmentStatus> statuses);
