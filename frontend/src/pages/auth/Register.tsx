@@ -81,13 +81,21 @@ function Register() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-10">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-transparent px-4 py-10">
+      {/* Decorative background glow */}
+      <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-blue-500/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-teal-500/15 blur-3xl" />
+
+      <div className="animate-fade-up card-pop relative w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl shadow-slate-950/60 backdrop-blur-md">
         {/* Header */}
-        <div className="flex flex-col items-center mb-6">
-          <HeartPulse className="w-8 h-8 text-blue-600 mb-1" />
-          <h1 className="text-2xl font-bold text-blue-600">MediSync</h1>
-          <p className="text-sm text-gray-500 mt-1">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-teal-400 text-white shadow-lg shadow-blue-500/25 transition-transform duration-300 hover:scale-105">
+            <HeartPulse size={30} />
+          </div>
+          <h1 className="mt-4 bg-gradient-to-r from-blue-400 to-teal-300 bg-clip-text text-3xl font-bold tracking-tight text-transparent">
+            MediSync
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-400">
             Create your patient account
           </p>
         </div>
@@ -95,20 +103,20 @@ function Register() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* Full Name */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="mb-1.5 block text-sm font-medium text-slate-300">
               Full Name
             </label>
-            <div className="relative">
-              <User className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="group flex items-center rounded-xl border border-slate-700 bg-slate-800/70 px-3.5 transition-all focus-within:border-blue-500 focus-within:bg-slate-800 focus-within:ring-4 focus-within:ring-blue-500/15">
+              <User className="h-4 w-4 text-slate-400 transition-colors group-focus-within:text-blue-400" />
               <input
                 type="text"
                 placeholder="Enter your full name"
                 {...register('fullName')}
-                className="w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-transparent px-3 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500"
               />
             </div>
             {errors.fullName && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="mt-1 text-xs font-medium text-rose-400">
                 {errors.fullName.message}
               </p>
             )}
@@ -116,81 +124,91 @@ function Register() {
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="mb-1.5 block text-sm font-medium text-slate-300">
               Email Address
             </label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="group flex items-center rounded-xl border border-slate-700 bg-slate-800/70 px-3.5 transition-all focus-within:border-blue-500 focus-within:bg-slate-800 focus-within:ring-4 focus-within:ring-blue-500/15">
+              <Mail className="h-4 w-4 text-slate-400 transition-colors group-focus-within:text-blue-400" />
               <input
                 type="email"
                 placeholder="you@example.com"
                 {...register('email')}
-                className="w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-transparent px-3 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500"
               />
             </div>
             {errors.email && (
-              <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>
+              <p className="mt-1 text-xs font-medium text-rose-400">
+                {errors.email.message}
+              </p>
             )}
           </div>
 
           {/* Phone */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="mb-1.5 block text-sm font-medium text-slate-300">
               Phone Number
             </label>
-            <div className="relative">
-              <Phone className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="group flex items-center rounded-xl border border-slate-700 bg-slate-800/70 px-3.5 transition-all focus-within:border-blue-500 focus-within:bg-slate-800 focus-within:ring-4 focus-within:ring-blue-500/15">
+              <Phone className="h-4 w-4 text-slate-400 transition-colors group-focus-within:text-blue-400" />
               <input
                 type="tel"
                 placeholder="10-digit phone number"
                 {...register('phone')}
-                className="w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-transparent px-3 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500"
               />
             </div>
             {errors.phone && (
-              <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>
+              <p className="mt-1 text-xs font-medium text-rose-400">
+                {errors.phone.message}
+              </p>
             )}
           </div>
 
           {/* Date of Birth & Gender */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Date of Birth
               </label>
-              <div className="relative">
-                <Calendar className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="group relative flex items-center rounded-xl border border-slate-700 bg-slate-800/70 px-3 transition-all focus-within:border-blue-500 focus-within:bg-slate-800 focus-within:ring-4 focus-within:ring-blue-500/15">
+                <Calendar className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-focus-within:text-blue-400" />
                 <input
                   type="date"
                   {...register('dateOfBirth')}
-                  className="w-full pl-9 pr-2 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full bg-transparent px-2 py-2.5 text-sm text-slate-100 outline-none"
                 />
               </div>
               {errors.dateOfBirth && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className="mt-1 text-xs font-medium text-rose-400">
                   {errors.dateOfBirth.message}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Gender
               </label>
               <select
                 {...register('gender')}
                 defaultValue=""
-                className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-xl border border-slate-700 bg-slate-800/70 px-3 py-2.5 text-sm text-slate-100 outline-none transition-all focus:border-blue-500 focus:bg-slate-800 focus:ring-4 focus:ring-blue-500/15"
               >
-                <option value="" disabled>
+                <option value="" disabled className="bg-slate-900 text-slate-400">
                   Select gender
                 </option>
-                <option value="MALE">Male</option>
-                <option value="FEMALE">Female</option>
-                <option value="OTHER">Other</option>
+                <option value="MALE" className="bg-slate-900 text-slate-100">
+                  Male
+                </option>
+                <option value="FEMALE" className="bg-slate-900 text-slate-100">
+                  Female
+                </option>
+                <option value="OTHER" className="bg-slate-900 text-slate-100">
+                  Other
+                </option>
               </select>
               {errors.gender && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className="mt-1 text-xs font-medium text-rose-400">
                   {errors.gender.message}
                 </p>
               )}
@@ -199,31 +217,31 @@ function Register() {
 
           {/* Password */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="mb-1.5 block text-sm font-medium text-slate-300">
               Password
             </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="group flex items-center rounded-xl border border-slate-700 bg-slate-800/70 px-3.5 transition-all focus-within:border-blue-500 focus-within:bg-slate-800 focus-within:ring-4 focus-within:ring-blue-500/15">
+              <Lock className="h-4 w-4 text-slate-400 transition-colors group-focus-within:text-blue-400" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Create a password"
                 {...register('password')}
-                className="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-transparent px-3 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="cursor-pointer rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-700 hover:text-slate-200"
               >
                 {showPassword ? (
-                  <Eye className="w-4 h-4" />
+                  <Eye className="h-4 w-4" />
                 ) : (
-                  <EyeOff className="w-4 h-4" />
+                  <EyeOff className="h-4 w-4" />
                 )}
               </button>
             </div>
             {errors.password && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="mt-1 text-xs font-medium text-rose-400">
                 {errors.password.message}
               </p>
             )}
@@ -231,31 +249,31 @@ function Register() {
 
           {/* Confirm Password */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="mb-1.5 block text-sm font-medium text-slate-300">
               Confirm Password
             </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="group flex items-center rounded-xl border border-slate-700 bg-slate-800/70 px-3.5 transition-all focus-within:border-blue-500 focus-within:bg-slate-800 focus-within:ring-4 focus-within:ring-blue-500/15">
+              <Lock className="h-4 w-4 text-slate-400 transition-colors group-focus-within:text-blue-400" />
               <input
                 type={showConfirmPassword ? 'text' : 'password'}
                 placeholder="Confirm your password"
                 {...register('confirmPassword')}
-                className="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-transparent px-3 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="cursor-pointer rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-700 hover:text-slate-200"
               >
                 {showConfirmPassword ? (
-                  <Eye className="w-4 h-4" />
+                  <Eye className="h-4 w-4" />
                 ) : (
-                  <EyeOff className="w-4 h-4" />
+                  <EyeOff className="h-4 w-4" />
                 )}
               </button>
             </div>
             {errors.confirmPassword && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="mt-1 text-xs font-medium text-rose-400">
                 {errors.confirmPassword.message}
               </p>
             )}
@@ -263,7 +281,7 @@ function Register() {
 
           {/* Error Banner */}
           {errorMessage && (
-            <div className="bg-red-50 text-red-600 text-sm px-4 py-3 rounded-lg">
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300">
               {errorMessage}
             </div>
           )}
@@ -272,26 +290,29 @@ function Register() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-2.5 rounded-lg transition-colors"
+            className="btn-pop w-full cursor-pointer rounded-xl bg-gradient-to-r from-blue-600 to-teal-500 py-3 text-sm font-semibold text-white shadow-md shadow-blue-500/25 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? 'Creating Account...' : 'Create Account'}
           </button>
         </form>
 
         {/* Footer Links */}
-        <div className="text-center mt-5 space-y-2 text-sm">
-          <p className="text-gray-500">
+        <div className="mt-6 space-y-2 text-center text-sm">
+          <p className="text-slate-400">
             Already have an account?{' '}
             <Link
               to="/login"
-              className="text-blue-600 hover:underline font-medium"
+              className="font-semibold text-blue-400 transition-colors hover:text-teal-300 hover:underline"
             >
               Login here
             </Link>
           </p>
           <p>
-            <Link to="/" className="text-gray-500 hover:text-gray-700">
-              Back to Home
+            <Link
+              to="/"
+              className="text-slate-400 transition-colors hover:text-blue-400"
+            >
+              ← Back to Home
             </Link>
           </p>
         </div>

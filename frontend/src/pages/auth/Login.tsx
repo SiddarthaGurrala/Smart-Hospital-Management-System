@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -51,42 +50,49 @@ function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-transparent px-4 py-10">
+      {/* Decorative background glow */}
+      <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-blue-500/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-teal-500/15 blur-3xl" />
 
-        <div className="mb-6 text-center">
-          <HeartPulse className="mx-auto text-blue-600" size={42} />
+      <div className="animate-fade-up card-pop relative w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl shadow-slate-950/60 backdrop-blur-md">
+        <div className="mb-7 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-teal-400 text-white shadow-lg shadow-blue-500/25 transition-transform duration-300 hover:scale-105">
+            <HeartPulse size={30} />
+          </div>
 
-          <h1 className="mt-2 text-3xl font-bold text-blue-700">
+          <h1 className="mt-4 bg-gradient-to-r from-blue-400 to-teal-300 bg-clip-text text-3xl font-bold tracking-tight text-transparent">
             MediSync
           </h1>
 
-          <p className="mt-2 text-slate-500">
+          <p className="mt-1.5 text-sm text-slate-400">
             Welcome back! Please login to your account.
           </p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-
           {/* Email */}
           <div>
-            <label className="mb-2 block font-medium text-slate-700">
+            <label className="mb-1.5 block text-sm font-medium text-slate-300">
               Email Address
             </label>
 
-            <div className="flex items-center rounded-lg border border-slate-300 px-3 focus-within:border-blue-500">
-              <Mail size={19} className="text-slate-400" />
+            <div className="group flex items-center rounded-xl border border-slate-700 bg-slate-800/70 px-3.5 transition-all focus-within:border-blue-500 focus-within:bg-slate-800 focus-within:ring-4 focus-within:ring-blue-500/15">
+              <Mail
+                size={18}
+                className="text-slate-400 transition-colors group-focus-within:text-blue-400"
+              />
 
               <input
                 type="email"
                 placeholder="Enter your email"
                 {...register('email')}
-                className="w-full bg-transparent px-3 py-3 outline-none"
+                className="w-full bg-transparent px-3 py-3 text-sm text-slate-100 outline-none placeholder:text-slate-500"
               />
             </div>
 
             {errors.email && (
-              <p className="mt-1 text-sm text-red-500">
+              <p className="mt-1.5 text-xs font-medium text-rose-400">
                 {errors.email.message}
               </p>
             )}
@@ -94,31 +100,34 @@ function Login() {
 
           {/* Password */}
           <div>
-            <label className="mb-2 block font-medium text-slate-700">
+            <label className="mb-1.5 block text-sm font-medium text-slate-300">
               Password
             </label>
 
-            <div className="flex items-center rounded-lg border border-slate-300 px-3 focus-within:border-blue-500">
-              <Lock size={19} className="text-slate-400" />
+            <div className="group flex items-center rounded-xl border border-slate-700 bg-slate-800/70 px-3.5 transition-all focus-within:border-blue-500 focus-within:bg-slate-800 focus-within:ring-4 focus-within:ring-blue-500/15">
+              <Lock
+                size={18}
+                className="text-slate-400 transition-colors group-focus-within:text-blue-400"
+              />
 
               <input
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Enter your password"
                 {...register('password')}
-                className="w-full bg-transparent px-3 py-3 outline-none"
+                className="w-full bg-transparent px-3 py-3 text-sm text-slate-100 outline-none placeholder:text-slate-500"
               />
 
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="text-slate-500"
+                className="cursor-pointer rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-700 hover:text-slate-200"
               >
-                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
 
             {errors.password && (
-              <p className="mt-1 text-sm text-red-500">
+              <p className="mt-1.5 text-xs font-medium text-rose-400">
                 {errors.password.message}
               </p>
             )}
@@ -126,7 +135,7 @@ function Login() {
 
           {/* API Error */}
           {apiError && (
-            <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+            <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm font-medium text-rose-300">
               {apiError}
             </p>
           )}
@@ -135,24 +144,27 @@ function Login() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-pop w-full cursor-pointer rounded-xl bg-gradient-to-r from-blue-600 to-teal-500 py-3 text-sm font-semibold text-white shadow-md shadow-blue-500/25 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? 'Logging in...' : 'Login'}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Don't have an account?{' '}
-          <Link to="/register" className="font-semibold text-blue-600 hover:underline">
+        <p className="mt-6 text-center text-sm text-slate-400">
+          Don&apos;t have an account?{' '}
+          <Link
+            to="/register"
+            className="font-semibold text-blue-400 transition-colors hover:text-teal-300 hover:underline"
+          >
             Register here
           </Link>
         </p>
 
         <Link
           to="/"
-          className="mt-5 block text-center text-sm text-slate-500 hover:text-blue-600"
+          className="mt-4 block text-center text-sm text-slate-400 transition-colors hover:text-blue-400"
         >
-          Back to Home
+          ← Back to Home
         </Link>
       </div>
     </div>

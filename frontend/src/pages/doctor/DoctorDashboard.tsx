@@ -389,360 +389,361 @@ function DoctorDashboard() {
       label: "Today's Appointments",
       value: stats?.todayAppointments ?? 0,
       icon: Calendar,
-      color: 'text-blue-700 bg-blue-50',
+      iconBg: 'bg-blue-500/15 text-blue-400 group-hover:bg-blue-500 group-hover:text-white',
     },
     {
       label: 'Pending',
       value: stats?.pendingAppointments ?? 0,
       icon: Clock,
-      color: 'text-amber-700 bg-amber-50',
+      iconBg: 'bg-amber-500/15 text-amber-400 group-hover:bg-amber-500 group-hover:text-white',
     },
     {
       label: 'Completed',
       value: stats?.completedAppointments ?? 0,
       icon: CheckCircle2,
-      color: 'text-green-700 bg-green-50',
+      iconBg: 'bg-emerald-500/15 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white',
     },
     {
       label: 'Total Patients',
       value: stats?.totalPatients ?? 0,
       icon: Users,
-      color: 'text-purple-700 bg-purple-50',
+      iconBg: 'bg-purple-500/15 text-purple-400 group-hover:bg-purple-500 group-hover:text-white',
     },
     {
       label: 'Remaining Leaves',
       value: stats?.remainingLeaves ?? 0,
       icon: CalendarOff,
-      color: 'text-slate-700 bg-slate-100',
+      iconBg: 'bg-cyan-500/15 text-cyan-400 group-hover:bg-cyan-500 group-hover:text-white',
     },
   ]
 
   return (
-    <div className="min-h-screen bg-slate-50 p-8">
-      <div className="max-w-6xl mx-auto space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold text-blue-700">
-            Doctor Dashboard
-          </h1>
-          <p className="mt-2 text-slate-600">
-            Manage your appointments, prescriptions, weekly schedule, and leave
-            requests.
-          </p>
+    <div className="space-y-8 bg-transparent">
+      <div className="animate-fade-up">
+        <h1 className="bg-gradient-to-r from-blue-400 to-teal-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent">
+          Doctor Dashboard
+        </h1>
+        <p className="mt-1.5 text-sm text-slate-400">
+          Manage your appointments, prescriptions, weekly schedule, and leave
+          requests.
+        </p>
+      </div>
+
+      {loading && (
+        <div className="text-sm font-medium text-slate-400">
+          Loading dashboard...
         </div>
+      )}
 
-        {loading && (
-          <div className="text-sm text-slate-500">Loading dashboard...</div>
-        )}
+      {error && (
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300">
+          {error}
+        </div>
+      )}
 
-        {error && (
-          <div className="bg-red-50 text-red-600 px-4 py-3 rounded-lg text-sm">
-            {error}
-          </div>
-        )}
-
-        {!loading && !error && (
-          <>
-            {/* Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              {statCards.map((card) => {
-                const Icon = card.icon
-                return (
-                  <div
-                    key={card.label}
-                    className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm"
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-sm font-medium text-slate-500">
-                        {card.label}
-                      </span>
-                      <div className={`p-2 rounded-lg ${card.color}`}>
-                        <Icon className="w-4 h-4" />
-                      </div>
-                    </div>
-                    <div className="text-2xl font-bold text-slate-900">
-                      {card.value}
+      {!loading && !error && (
+        <>
+          {/* Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {statCards.map((card, i) => {
+              const Icon = card.icon
+              return (
+                <div
+                  key={card.label}
+                  className="animate-fade-up card-pop group rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg shadow-slate-950/30 backdrop-blur-sm"
+                  style={{ animationDelay: `${i * 0.04}s` }}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm font-medium text-slate-400">
+                      {card.label}
+                    </span>
+                    <div className={`rounded-xl p-2.5 transition-colors duration-200 ${card.iconBg}`}>
+                      <Icon className="w-4 h-4" />
                     </div>
                   </div>
-                )
-              })}
+                  <div className="text-2xl font-bold text-slate-100">
+                    {card.value}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Appointments Table */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-blue-400" />
+              <h2 className="text-xl font-semibold text-slate-100">
+                Patient Appointments
+              </h2>
             </div>
 
-            {/* Appointments Table */}
-            <div className="space-y-4">
+            {appointments.length === 0 ? (
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 text-sm text-slate-400 backdrop-blur-sm">
+                No appointments assigned yet.
+              </div>
+            ) : (
+              <div className="animate-fade-up rounded-2xl border border-slate-800 bg-slate-900/80 overflow-x-auto shadow-lg shadow-slate-950/30 backdrop-blur-sm">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-800/60 text-slate-300 border-b border-slate-800">
+                    <tr>
+                      <th className="px-5 py-3.5 font-semibold">Patient</th>
+                      <th className="px-5 py-3.5 font-semibold">Treatment</th>
+                      <th className="px-5 py-3.5 font-semibold">Date</th>
+                      <th className="px-5 py-3.5 font-semibold">Time</th>
+                      <th className="px-5 py-3.5 font-semibold">Status</th>
+                      <th className="px-5 py-3.5 font-semibold text-right">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/80">
+                    {appointments.map((appt, idx) => {
+                      const apptId = appt.appointmentId ?? appt.id
+                      const status = (appt.status || 'BOOKED').toUpperCase()
+                      const isBooked = status === 'BOOKED'
+                      const isCompleted = status === 'COMPLETED'
+                      return (
+                        <tr key={apptId ?? idx} className="row-pop transition-colors">
+                          <td className="px-5 py-3.5">
+                            <div className="font-semibold text-slate-100">
+                              {appt.patientName ||
+                                `Patient #${appt.patientId ?? '—'}`}
+                            </div>
+                            {appt.reason && (
+                              <div className="text-xs text-slate-400">
+                                {appt.reason}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-5 py-3.5 text-slate-300">
+                            {appt.treatmentName || '—'}
+                          </td>
+                          <td className="px-5 py-3.5 text-slate-300">
+                            {appt.appointmentDate || '—'}
+                          </td>
+                          <td className="px-5 py-3.5 text-slate-300">
+                            {appt.appointmentTime || '—'}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={`inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full ${
+                                isCompleted
+                                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                                  : status === 'NO_SHOW'
+                                  ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                                  : 'bg-blue-500/15 text-blue-300 border border-blue-500/30'
+                              }`}
+                            >
+                              {status}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              {isBooked && apptId && (
+                                <>
+                                  <button
+                                    disabled={updatingId === apptId}
+                                    onClick={() =>
+                                      handleUpdateStatus(apptId, 'COMPLETED')
+                                    }
+                                    className="btn-pop px-2.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50 cursor-pointer"
+                                  >
+                                    Complete
+                                  </button>
+                                  <button
+                                    disabled={updatingId === apptId}
+                                    onClick={() =>
+                                      handleUpdateStatus(apptId, 'NO_SHOW')
+                                    }
+                                    className="btn-pop px-2.5 py-1.5 text-xs font-semibold text-rose-300 bg-rose-500/15 hover:bg-rose-600 hover:text-white border border-rose-500/30 rounded-lg disabled:opacity-50 cursor-pointer"
+                                  >
+                                    No Show
+                                  </button>
+                                </>
+                              )}
+                              {isCompleted && (
+                                <button
+                                  onClick={() => openPrescriptionModal(appt)}
+                                  className="btn-pop inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-teal-500 rounded-lg shadow-sm cursor-pointer"
+                                >
+                                  <FilePlus2 className="w-3.5 h-3.5" />
+                                  Prescribe
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {/* Weekly Schedule */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-blue-700" />
-                <h2 className="text-xl font-semibold text-slate-900">
-                  Patient Appointments
+                <Clock className="w-5 h-5 text-blue-400" />
+                <h2 className="text-xl font-semibold text-slate-100">
+                  Weekly Schedule
                 </h2>
               </div>
-
-              {appointments.length === 0 ? (
-                <div className="bg-white rounded-xl border border-slate-200 p-6 text-sm text-slate-500">
-                  No appointments assigned yet.
-                </div>
-              ) : (
-                <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                      <tr>
-                        <th className="px-5 py-3 font-medium">Patient</th>
-                        <th className="px-5 py-3 font-medium">Treatment</th>
-                        <th className="px-5 py-3 font-medium">Date</th>
-                        <th className="px-5 py-3 font-medium">Time</th>
-                        <th className="px-5 py-3 font-medium">Status</th>
-                        <th className="px-5 py-3 font-medium text-right">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {appointments.map((appt, idx) => {
-                        const apptId = appt.appointmentId ?? appt.id
-                        const status = (appt.status || 'BOOKED').toUpperCase()
-                        const isBooked = status === 'BOOKED'
-                        const isCompleted = status === 'COMPLETED'
-                        return (
-                          <tr key={apptId ?? idx}>
-                            <td className="px-5 py-3">
-                              <div className="font-medium text-slate-900">
-                                {appt.patientName ||
-                                  `Patient #${appt.patientId ?? '—'}`}
-                              </div>
-                              {appt.reason && (
-                                <div className="text-xs text-slate-500">
-                                  {appt.reason}
-                                </div>
-                              )}
-                            </td>
-                            <td className="px-5 py-3 text-slate-600">
-                              {appt.treatmentName || '—'}
-                            </td>
-                            <td className="px-5 py-3 text-slate-600">
-                              {appt.appointmentDate || '—'}
-                            </td>
-                            <td className="px-5 py-3 text-slate-600">
-                              {appt.appointmentTime || '—'}
-                            </td>
-                            <td className="px-5 py-3">
-                              <span
-                                className={`inline-block px-2.5 py-0.5 text-xs font-medium rounded-full ${
-                                  isCompleted
-                                    ? 'bg-green-50 text-green-700'
-                                    : status === 'NO_SHOW'
-                                    ? 'bg-red-50 text-red-700'
-                                    : 'bg-blue-50 text-blue-700'
-                                }`}
-                              >
-                                {status}
-                              </span>
-                            </td>
-                            <td className="px-5 py-3 text-right">
-                              <div className="flex items-center justify-end gap-2">
-                                {isBooked && apptId && (
-                                  <>
-                                    <button
-                                      disabled={updatingId === apptId}
-                                      onClick={() =>
-                                        handleUpdateStatus(apptId, 'COMPLETED')
-                                      }
-                                      className="px-2.5 py-1.5 text-xs font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg disabled:opacity-50 cursor-pointer"
-                                    >
-                                      Complete
-                                    </button>
-                                    <button
-                                      disabled={updatingId === apptId}
-                                      onClick={() =>
-                                        handleUpdateStatus(apptId, 'NO_SHOW')
-                                      }
-                                      className="px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg disabled:opacity-50 cursor-pointer"
-                                    >
-                                      No Show
-                                    </button>
-                                  </>
-                                )}
-                                {isCompleted && (
-                                  <button
-                                    onClick={() => openPrescriptionModal(appt)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg cursor-pointer"
-                                  >
-                                    <FilePlus2 className="w-3.5 h-3.5" />
-                                    Prescribe
-                                  </button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <button
+                onClick={openScheduleModal}
+                className="btn-pop inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-teal-500 rounded-xl shadow-md shadow-blue-500/20 cursor-pointer"
+              >
+                Edit Schedule
+              </button>
             </div>
 
-            {/* Weekly Schedule */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-blue-700" />
-                  <h2 className="text-xl font-semibold text-slate-900">
-                    Weekly Schedule
-                  </h2>
-                </div>
-                <button
-                  onClick={openScheduleModal}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition cursor-pointer"
-                >
-                  Edit Schedule
-                </button>
+            {schedule.length === 0 ? (
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 text-sm text-slate-400 backdrop-blur-sm">
+                No weekly schedule configured yet. Click "Edit Schedule" to
+                set your working hours.
               </div>
-
-              {schedule.length === 0 ? (
-                <div className="bg-white rounded-xl border border-slate-200 p-6 text-sm text-slate-500">
-                  No weekly schedule configured yet. Click "Edit Schedule" to
-                  set your working hours.
-                </div>
-              ) : (
-                <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                      <tr>
-                        <th className="px-5 py-3 font-medium">Day</th>
-                        <th className="px-5 py-3 font-medium">Start</th>
-                        <th className="px-5 py-3 font-medium">End</th>
-                        <th className="px-5 py-3 font-medium">Slot Duration</th>
-                        <th className="px-5 py-3 font-medium">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {DAYS_OF_WEEK.map((day) => {
-                        const item = schedule.find((s) => s.dayOfWeek === day)
-                        if (!item) return null
-                        return (
-                          <tr key={day}>
-                            <td className="px-5 py-3 font-medium text-slate-900 capitalize">
-                              {day.toLowerCase()}
-                            </td>
-                            <td className="px-5 py-3 text-slate-600">
-                              {item.startTime}
-                            </td>
-                            <td className="px-5 py-3 text-slate-600">
-                              {item.endTime}
-                            </td>
-                            <td className="px-5 py-3 text-slate-600">
-                              {item.slotDuration} min
-                            </td>
-                            <td className="px-5 py-3">
-                              <span
-                                className={`inline-block px-2.5 py-0.5 text-xs font-medium rounded-full ${
-                                  item.active
-                                    ? 'bg-green-50 text-green-700'
-                                    : 'bg-slate-100 text-slate-500'
-                                }`}
-                              >
-                                {item.active ? 'ACTIVE' : 'OFF'}
-                              </span>
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-
-            {/* Leave Requests */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <CalendarOff className="w-5 h-5 text-blue-700" />
-                  <h2 className="text-xl font-semibold text-slate-900">
-                    My Leave Requests
-                  </h2>
-                </div>
-                <button
-                  onClick={openLeaveModal}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  Request Leave
-                </button>
+            ) : (
+              <div className="animate-fade-up rounded-2xl border border-slate-800 bg-slate-900/80 overflow-x-auto shadow-lg shadow-slate-950/30 backdrop-blur-sm">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-800/60 text-slate-300 border-b border-slate-800">
+                    <tr>
+                      <th className="px-5 py-3.5 font-semibold">Day</th>
+                      <th className="px-5 py-3.5 font-semibold">Start</th>
+                      <th className="px-5 py-3.5 font-semibold">End</th>
+                      <th className="px-5 py-3.5 font-semibold">Slot Duration</th>
+                      <th className="px-5 py-3.5 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/80">
+                    {DAYS_OF_WEEK.map((day) => {
+                      const item = schedule.find((s) => s.dayOfWeek === day)
+                      if (!item) return null
+                      return (
+                        <tr key={day} className="row-pop transition-colors">
+                          <td className="px-5 py-3.5 font-semibold text-slate-100 capitalize">
+                            {day.toLowerCase()}
+                          </td>
+                          <td className="px-5 py-3.5 text-slate-300">
+                            {item.startTime}
+                          </td>
+                          <td className="px-5 py-3.5 text-slate-300">
+                            {item.endTime}
+                          </td>
+                          <td className="px-5 py-3.5 text-slate-300">
+                            {item.slotDuration} min
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={`inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full ${
+                                item.active
+                                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                                  : 'bg-slate-800 text-slate-400 border border-slate-700'
+                              }`}
+                            >
+                              {item.active ? 'ACTIVE' : 'OFF'}
+                            </span>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
               </div>
+            )}
+          </div>
 
-              {leaves.length === 0 ? (
-                <div className="bg-white rounded-xl border border-slate-200 p-6 text-sm text-slate-500">
-                  No leave requests submitted yet. Click "Request Leave" to
-                  apply.
-                </div>
-              ) : (
-                <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                      <tr>
-                        <th className="px-5 py-3 font-medium">From</th>
-                        <th className="px-5 py-3 font-medium">To</th>
-                        <th className="px-5 py-3 font-medium">Days</th>
-                        <th className="px-5 py-3 font-medium">Reason</th>
-                        <th className="px-5 py-3 font-medium">Status</th>
-                        <th className="px-5 py-3 font-medium">Admin Remarks</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {leaves.map((leave) => {
-                        const status = (leave.status || 'PENDING').toUpperCase()
-                        return (
-                          <tr key={leave.leaveId}>
-                            <td className="px-5 py-3 text-slate-700">
-                              {leave.startDate}
-                            </td>
-                            <td className="px-5 py-3 text-slate-700">
-                              {leave.endDate}
-                            </td>
-                            <td className="px-5 py-3 text-slate-600">
-                              {leave.totalDays}
-                            </td>
-                            <td className="px-5 py-3 text-slate-600">
-                              {leave.reason}
-                            </td>
-                            <td className="px-5 py-3">
-                              <span
-                                className={`inline-block px-2.5 py-0.5 text-xs font-medium rounded-full ${
-                                  status === 'APPROVED'
-                                    ? 'bg-green-50 text-green-700'
-                                    : status === 'REJECTED'
-                                    ? 'bg-red-50 text-red-700'
-                                    : 'bg-amber-50 text-amber-700'
-                                }`}
-                              >
-                                {status}
-                              </span>
-                            </td>
-                            <td className="px-5 py-3 text-slate-500 text-xs">
-                              {leave.adminRemarks || '—'}
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+          {/* Leave Requests */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <CalendarOff className="w-5 h-5 text-blue-400" />
+                <h2 className="text-xl font-semibold text-slate-100">
+                  My Leave Requests
+                </h2>
+              </div>
+              <button
+                onClick={openLeaveModal}
+                className="btn-pop inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-teal-500 rounded-xl shadow-md shadow-blue-500/20 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Request Leave
+              </button>
             </div>
-          </>
-        )}
-      </div>
+
+            {leaves.length === 0 ? (
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 text-sm text-slate-400 backdrop-blur-sm">
+                No leave requests submitted yet. Click "Request Leave" to
+                apply.
+              </div>
+            ) : (
+              <div className="animate-fade-up rounded-2xl border border-slate-800 bg-slate-900/80 overflow-x-auto shadow-lg shadow-slate-950/30 backdrop-blur-sm">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-800/60 text-slate-300 border-b border-slate-800">
+                    <tr>
+                      <th className="px-5 py-3.5 font-semibold">From</th>
+                      <th className="px-5 py-3.5 font-semibold">To</th>
+                      <th className="px-5 py-3.5 font-semibold">Days</th>
+                      <th className="px-5 py-3.5 font-semibold">Reason</th>
+                      <th className="px-5 py-3.5 font-semibold">Status</th>
+                      <th className="px-5 py-3.5 font-semibold">Admin Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/80">
+                    {leaves.map((leave) => {
+                      const status = (leave.status || 'PENDING').toUpperCase()
+                      return (
+                        <tr key={leave.leaveId} className="row-pop transition-colors">
+                          <td className="px-5 py-3.5 text-slate-200">
+                            {leave.startDate}
+                          </td>
+                          <td className="px-5 py-3.5 text-slate-200">
+                            {leave.endDate}
+                          </td>
+                          <td className="px-5 py-3.5 text-slate-300">
+                            {leave.totalDays}
+                          </td>
+                          <td className="px-5 py-3.5 text-slate-300">
+                            {leave.reason}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={`inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full ${
+                                status === 'APPROVED'
+                                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                                  : status === 'REJECTED'
+                                  ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                                  : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                              }`}
+                            >
+                              {status}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-slate-400 text-xs">
+                            {leave.adminRemarks || '—'}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </>
+      )}
 
       {/* Issue Prescription Modal */}
       {selectedAppointment && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-5">
+        <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="animate-fade-up bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl shadow-slate-950/60 w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-5">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-slate-100">
                   Issue Prescription
                 </h3>
-                <p className="text-sm text-blue-700">
+                <p className="text-sm text-blue-400">
                   {selectedAppointment.patientName ||
                     `Appointment #${
                       selectedAppointment.appointmentId ??
@@ -752,7 +753,7 @@ function DoctorDashboard() {
               </div>
               <button
                 onClick={() => setSelectedAppointment(null)}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="text-slate-400 hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -760,7 +761,7 @@ function DoctorDashboard() {
 
             <form onSubmit={handleIssuePrescription} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-300 mb-1">
                   Diagnosis
                 </label>
                 <input
@@ -770,12 +771,12 @@ function DoctorDashboard() {
                   onChange={(e) => setDiagnosis(e.target.value)}
                   placeholder="e.g., Mild hypertension"
                   required
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-300 mb-1">
                   Instructions
                 </label>
                 <textarea
@@ -784,19 +785,19 @@ function DoctorDashboard() {
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   placeholder="General advice, diet, follow-up..."
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="block text-sm font-medium text-slate-700">
+                  <label className="block text-sm font-medium text-slate-300">
                     Medicines
                   </label>
                   <button
                     type="button"
                     onClick={addMedicineRow}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:text-blue-300 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Medicine
@@ -806,7 +807,7 @@ function DoctorDashboard() {
                 {medicines.map((med, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-lg"
+                    className="grid grid-cols-12 gap-2 items-center bg-slate-800/60 border border-slate-700/60 p-2.5 rounded-xl"
                   >
                     <input
                       type="text"
@@ -816,7 +817,7 @@ function DoctorDashboard() {
                         updateMedicine(idx, 'medicineName', e.target.value)
                       }
                       required
-                      className="col-span-4 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="col-span-4 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                     <input
                       type="text"
@@ -826,7 +827,7 @@ function DoctorDashboard() {
                         updateMedicine(idx, 'dosage', e.target.value)
                       }
                       required
-                      className="col-span-3 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="col-span-3 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                     <input
                       type="text"
@@ -836,7 +837,7 @@ function DoctorDashboard() {
                         updateMedicine(idx, 'frequency', e.target.value)
                       }
                       required
-                      className="col-span-2 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="col-span-2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                     <input
                       type="text"
@@ -846,13 +847,13 @@ function DoctorDashboard() {
                         updateMedicine(idx, 'duration', e.target.value)
                       }
                       required
-                      className="col-span-2 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="col-span-2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                     {medicines.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeMedicineRow(idx)}
-                        className="col-span-1 text-red-500 hover:text-red-700 flex justify-center cursor-pointer"
+                        className="col-span-1 text-rose-400 hover:text-rose-300 flex justify-center cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -863,10 +864,10 @@ function DoctorDashboard() {
 
               {rxMessage && (
                 <div
-                  className={`px-3 py-2 rounded-lg text-xs ${
+                  className={`px-3 py-2 rounded-lg text-xs font-medium ${
                     rxMessage.type === 'success'
-                      ? 'bg-green-50 text-green-700'
-                      : 'bg-red-50 text-red-600'
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
                   }`}
                 >
                   {rxMessage.text}
@@ -877,14 +878,14 @@ function DoctorDashboard() {
                 <button
                   type="button"
                   onClick={() => setSelectedAppointment(null)}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingRx}
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50 cursor-pointer"
+                  className="btn-pop px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-teal-500 rounded-xl shadow-md shadow-blue-500/20 disabled:opacity-50 cursor-pointer"
                 >
                   {submittingRx ? 'Saving...' : 'Issue Prescription'}
                 </button>
@@ -896,21 +897,21 @@ function DoctorDashboard() {
 
       {/* Edit Schedule Modal */}
       {showScheduleModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+        <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="animate-fade-up bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl shadow-slate-950/60 w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-slate-100">
                   Edit Weekly Schedule
                 </h3>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-slate-400">
                   Set your active days, working hours, and slot duration (5–120
                   min).
                 </p>
               </div>
               <button
                 onClick={() => setShowScheduleModal(false)}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="text-slate-400 hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -920,16 +921,16 @@ function DoctorDashboard() {
               {draftSchedule.map((item) => (
                 <div
                   key={item.dayOfWeek}
-                  className="grid grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-lg"
+                  className="grid grid-cols-12 gap-2 items-center bg-slate-800/60 border border-slate-700/60 p-3 rounded-xl"
                 >
-                  <label className="col-span-3 flex items-center gap-2 text-sm font-medium text-slate-800 capitalize cursor-pointer">
+                  <label className="col-span-3 flex items-center gap-2 text-sm font-medium text-slate-200 capitalize cursor-pointer">
                     <input
                       type="checkbox"
                       checked={item.active}
                       onChange={(e) =>
                         updateDraftDay(item.dayOfWeek, 'active', e.target.checked)
                       }
-                      className="rounded border-slate-300 text-blue-600"
+                      className="rounded border-slate-600 bg-slate-900 text-blue-500"
                     />
                     {item.dayOfWeek.toLowerCase()}
                   </label>
@@ -940,7 +941,7 @@ function DoctorDashboard() {
                     onChange={(e) =>
                       updateDraftDay(item.dayOfWeek, 'startTime', e.target.value)
                     }
-                    className="col-span-3 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs disabled:opacity-50"
+                    className="col-span-3 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-100 disabled:opacity-40"
                   />
                   <input
                     type="time"
@@ -949,7 +950,7 @@ function DoctorDashboard() {
                     onChange={(e) =>
                       updateDraftDay(item.dayOfWeek, 'endTime', e.target.value)
                     }
-                    className="col-span-3 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs disabled:opacity-50"
+                    className="col-span-3 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-100 disabled:opacity-40"
                   />
                   <div className="col-span-3 flex items-center gap-1">
                     <input
@@ -965,19 +966,19 @@ function DoctorDashboard() {
                           Number(e.target.value)
                         )
                       }
-                      className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs disabled:opacity-50"
+                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-100 disabled:opacity-40"
                     />
-                    <span className="text-xs text-slate-500">min</span>
+                    <span className="text-xs text-slate-400">min</span>
                   </div>
                 </div>
               ))}
 
               {scheduleMessage && (
                 <div
-                  className={`px-3 py-2 rounded-lg text-xs ${
+                  className={`px-3 py-2 rounded-lg text-xs font-medium ${
                     scheduleMessage.type === 'success'
-                      ? 'bg-green-50 text-green-700'
-                      : 'bg-red-50 text-red-600'
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
                   }`}
                 >
                   {scheduleMessage.text}
@@ -988,14 +989,14 @@ function DoctorDashboard() {
                 <button
                   type="button"
                   onClick={() => setShowScheduleModal(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingSchedule}
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50 cursor-pointer"
+                  className="btn-pop px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-teal-500 rounded-xl shadow-md shadow-blue-500/20 disabled:opacity-50 cursor-pointer"
                 >
                   {savingSchedule ? 'Saving...' : 'Save Schedule'}
                 </button>
@@ -1007,20 +1008,20 @@ function DoctorDashboard() {
 
       {/* Request Leave Modal */}
       {showLeaveModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-5">
+        <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="animate-fade-up bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl shadow-slate-950/60 w-full max-w-md p-6 space-y-5">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-slate-100">
                   Request Leave
                 </h3>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-slate-400">
                   Remaining leaves: {stats?.remainingLeaves ?? 0}
                 </p>
               </div>
               <button
                 onClick={() => setShowLeaveModal(false)}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="text-slate-400 hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1029,7 +1030,7 @@ function DoctorDashboard() {
             <form onSubmit={handleApplyLeave} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-slate-300 mb-1">
                     Start Date
                   </label>
                   <input
@@ -1043,11 +1044,11 @@ function DoctorDashboard() {
                       }
                     }}
                     required
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                  <label className="block text-sm font-medium text-slate-300 mb-1">
                     End Date
                   </label>
                   <input
@@ -1056,13 +1057,13 @@ function DoctorDashboard() {
                     min={leaveStartDate || today}
                     onChange={(e) => setLeaveEndDate(e.target.value)}
                     required
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-slate-300 mb-1">
                   Reason
                 </label>
                 <textarea
@@ -1072,16 +1073,16 @@ function DoctorDashboard() {
                   onChange={(e) => setLeaveReason(e.target.value)}
                   placeholder="Briefly describe the reason for leave..."
                   required
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               {leaveMessage && (
                 <div
-                  className={`px-3 py-2 rounded-lg text-xs ${
+                  className={`px-3 py-2 rounded-lg text-xs font-medium ${
                     leaveMessage.type === 'success'
-                      ? 'bg-green-50 text-green-700'
-                      : 'bg-red-50 text-red-600'
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
                   }`}
                 >
                   {leaveMessage.text}
@@ -1092,14 +1093,14 @@ function DoctorDashboard() {
                 <button
                   type="button"
                   onClick={() => setShowLeaveModal(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingLeave}
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50 cursor-pointer"
+                  className="btn-pop px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-teal-500 rounded-xl shadow-md shadow-blue-500/20 disabled:opacity-50 cursor-pointer"
                 >
                   {submittingLeave ? 'Submitting...' : 'Submit Request'}
                 </button>
