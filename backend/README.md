@@ -269,3 +269,160 @@ The container requires database connectivity, environment variables and complete
 https://github.com/SiddarthaGurrala/Smart-Hospital-Management-System
 
 Developed as part of the HCLTech Hackathon.
+
+## Backend Implementation Status
+
+### Completed by Member 2
+
+- Spring Boot backend architecture
+- 42 DTO classes with request validation
+- 14 REST controllers
+- 38 REST API endpoint definitions
+- 11 service interfaces
+- Database-backed authentication implementation
+- BCrypt password hashing
+- JWT token generation and validation
+- Role-based access control
+- Database-backed account status verification
+- Global exception handling
+- Swagger/OpenAPI configuration
+- MySQL configuration
+- Backend Dockerfile
+- 52 passing JUnit and Mockito tests
+
+## Authentication Entities
+
+The following entities are already implemented:
+
+- User.java
+- Patient.java
+- Doctor.java
+- Department.java
+
+## Existing Repositories
+
+- UserRepository.java
+- PatientRepository.java
+- DoctorRepository.java
+- DepartmentRepository.java
+
+## Existing Enums
+
+- Role.java
+- Gender.java
+- DoctorStatus.java
+
+## Authentication APIs
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | /api/auth/register | Public |
+| POST | /api/auth/login | Public |
+| GET | /api/auth/me | Authenticated |
+
+Public registration is restricted to patients.
+
+## Test Results
+
+- Total tests: 52
+- Passed: 52
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Build status: SUCCESS
+
+## Docker
+
+Docker image: medisync-backend:1.0
+
+Build command:
+
+    docker build -t medisync-backend:1.0 .
+
+Docker image build verified successfully.
+
+## Member 3 - Remaining Responsibilities
+
+### Remaining Entities
+
+- Treatment.java
+- DoctorSchedule.java
+- Appointment.java
+- LeaveRequest.java
+- Prescription.java
+- PrescriptionItem.java
+- Payment.java
+
+### Remaining Repositories
+
+- TreatmentRepository.java
+- DoctorScheduleRepository.java
+- AppointmentRepository.java
+- LeaveRequestRepository.java
+- PrescriptionRepository.java
+- PrescriptionItemRepository.java
+- PaymentRepository.java
+
+### Remaining Enums
+
+- AppointmentStatus.java
+- LeaveStatus.java
+- PaymentStatus.java
+- PaymentMethod.java
+
+### Service Implementations
+
+Create implementations inside service/impl:
+
+- AppointmentServiceImpl.java
+- DoctorServiceImpl.java
+- ScheduleServiceImpl.java
+- LeaveServiceImpl.java
+- PrescriptionServiceImpl.java
+- PaymentServiceImpl.java
+- PatientServiceImpl.java
+- DashboardServiceImpl.java
+- DepartmentServiceImpl.java
+- TreatmentServiceImpl.java
+
+AuthServiceImpl.java is already implemented.
+
+### Additional Responsibilities
+
+- Appointment slot availability
+- Double-booking prevention
+- Doctor working hours
+- Leave limits and approval
+- Appointment rescheduling
+- Patient medical history
+- Prescription management
+- Simulated payment processing
+- Dashboard analytics
+- Super Admin account initialization
+- Database seed data
+- Docker Compose configuration
+
+## Integration Guidelines
+
+- Follow API_CONTRACT.md.
+- Reuse existing entities, repositories and enums.
+- Implement the existing service interfaces.
+- Do not duplicate existing classes.
+- Maintain existing DTO field names.
+- Use authenticated user IDs for authorization.
+- Enforce patient and doctor data ownership.
+- Do not commit passwords or JWT secrets.
+
+## Pending Integration Verification
+
+- Full Spring Boot application startup
+- Actual MySQL registration and login
+- Database relationship verification
+- Business service testing
+- Frontend and backend integration
+- End-to-end API testing
+- Docker Compose execution
+
+Member 2's selected unit and security tests have passed.
+Full application readiness depends on the remaining
+business service implementations and integration testing.
